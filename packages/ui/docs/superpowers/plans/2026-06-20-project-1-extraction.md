@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - `qtpi_ui` depends ONLY on `flutter` + `flutter_color_palette`. No `injectable`, no `get_it`, no `cubit_ui_flow` — any of these in `qtpi_ui`'s pubspec.yaml is a defect.
-- `flutter_color_palette` pinned to HTTPS URL `https://github.com/qtpi-bonding-org/flutter_color_palette.git` ref `e8755f5993cb66c6dfd4696df87bf6ef64229756` in `qtpi_ui/pubspec.yaml` AND in `app/episutra_flutter/pubspec.yaml` (exact same URL + ref). quanitya already has this pin; no change needed there.
+- `flutter_color_palette` pinned to HTTPS URL `https://github.com/systematic-code-org/flutter_color_palette.git` ref `e8755f5993cb66c6dfd4696df87bf6ef64229756` in `qtpi_ui/pubspec.yaml` AND in `app/episutra_flutter/pubspec.yaml` (exact same URL + ref). quanitya already has this pin; no change needed there.
 - `ThemeService` in `qtpi_ui` has NO `@singleton` annotation and NO `import 'package:injectable/injectable.dart'` — it is a plain `ChangeNotifier` subclass taking palette(s) in the constructor.
 - Dart `typedef` aliases live in each app's `lib/design_system/qtpi_aliases.dart`. No call sites in either app are renamed — if any existing call site stops compiling, the typedef or import is wrong, not the call site.
 - `DsColumn`, `DsRow`, `DsGroup` names are used inside `qtpi_ui` only. Outside, apps use their existing names via typedef.
@@ -117,7 +117,7 @@ lib/app/bootstrap.dart (or equivalent)            ← register ThemeService manu
       sdk: flutter
     flutter_color_palette:
       git:
-        url: https://github.com/qtpi-bonding-org/flutter_color_palette.git
+        url: https://github.com/systematic-code-org/flutter_color_palette.git
         ref: e8755f5993cb66c6dfd4696df87bf6ef64229756
 
   dev_dependencies:
@@ -1085,13 +1085,13 @@ The override mechanism: when `_overrides` is non-empty, `currentPalette` returns
   b) Change the existing `flutter_color_palette` entry from:
   ```yaml
   flutter_color_palette:
-    git: git@github.com:qtpi-bonding-org/flutter_color_palette.git
+    git: git@github.com:systematic-code-org/flutter_color_palette.git
   ```
   To:
   ```yaml
   flutter_color_palette:
     git:
-      url: https://github.com/qtpi-bonding-org/flutter_color_palette.git
+      url: https://github.com/systematic-code-org/flutter_color_palette.git
       ref: e8755f5993cb66c6dfd4696df87bf6ef64229756
   ```
 

@@ -10,7 +10,7 @@ Every rule is registered as a warning rule, so **it runs unless the app turns it
 plugins:
   systematic_lints:
     git:
-      url: https://github.com/qtpi-bonding-org/systematic_flutter.git
+      url: https://github.com/systematic-code-org/systematic_flutter.git
       ref: <same ref as the other packages>
       path: packages/lints
     diagnostics:
@@ -52,7 +52,7 @@ plugins:
 plugins:
   systematic_lints:
     git:
-      url: https://github.com/qtpi-bonding-org/systematic_flutter.git
+      url: https://github.com/systematic-code-org/systematic_flutter.git
       ref: <same ref as the other packages>
       path: packages/lints
 ```

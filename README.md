@@ -35,13 +35,13 @@ Ask for the two by version range, never by `ref` or `path`, in apps, in librarie
 ```yaml
 systematic_failure:
   git:
-    url: https://github.com/qtpi-bonding-org/systematic_flutter.git
+    url: https://github.com/systematic-code-org/systematic_flutter.git
     path: packages/systematic_failure
     tag_pattern: "systematic_failure-v{{version}}"
   version: ^0.1.1
 l10n_key_resolver:
   git:
-    url: https://github.com/qtpi-bonding-org/systematic_flutter.git
+    url: https://github.com/systematic-code-org/systematic_flutter.git
     path: packages/l10n
     tag_pattern: "l10n_key_resolver-v{{version}}"
   version: ^0.2.0

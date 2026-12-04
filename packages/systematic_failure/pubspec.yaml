@@ -1,5 +1,5 @@
 name: systematic_failure
-version: 0.1.1
+version: 0.1.2
 publish_to: none
 
 environment:
@@ -8,7 +8,7 @@ environment:
 dependencies:
   l10n_key_resolver:
     git:
-      url: https://github.com/qtpi-bonding-org/systematic_flutter.git
+      url: https://github.com/systematic-code-org/systematic_flutter.git
       path: packages/l10n
       tag_pattern: "l10n_key_resolver-v{{version}}"
     version: ^0.2.0

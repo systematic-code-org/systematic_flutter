@@ -1,7 +1,7 @@
 name: flutter_error_privserver
 description: Privacy-preserving error reporting library for Flutter apps using cubit_ui_flow.
 version: 0.1.0
-homepage: https://github.com/qtpi-bonding-org/systematic_flutter
+homepage: https://github.com/systematic-code-org/systematic_flutter
 publish_to: none
 
 environment:
@@ -15,7 +15,7 @@ dependencies:
     path: ../cubit_ui_flow
   systematic_failure:
     git:
-      url: https://github.com/qtpi-bonding-org/systematic_flutter.git
+      url: https://github.com/systematic-code-org/systematic_flutter.git
       path: packages/systematic_failure
       tag_pattern: "systematic_failure-v{{version}}"
     version: ^0.1.1

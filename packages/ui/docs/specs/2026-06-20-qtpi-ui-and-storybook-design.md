@@ -129,7 +129,7 @@ dark toggle is inert there today; quanitya has a real dark palette via
 
 ### 3.7 Dependencies & version reconciliation (own-libs)
 
-Both apps depend on several libs the author owns (`github.com/qtpi-bonding-org/`). The
+Both apps depend on several libs the author owns (`github.com/systematic-code-org/`). The
 extraction only intersects **one** of them, but it forces a reconciliation.
 
 **`qtpi_ui` runtime dependencies are deliberately minimal: `flutter` + `flutter_color_palette` only.**
