@@ -26,8 +26,8 @@ class ErrorPrivserver {
 
   static Future<void> captureError(Object error, StackTrace stack,
       {required String source}) async {
-    final c = ErrorPrivserverMixin.config;
-    if (c == null) return;
+    // Before configure the error is held in memory (see
+    // ErrorPrivserverMixin.earlyBufferCap) and stored once configure runs.
     await ErrorPrivserverMixin.record(error, stack, source: source);
   }
 

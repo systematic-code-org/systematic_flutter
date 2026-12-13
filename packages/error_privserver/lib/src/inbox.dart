@@ -14,8 +14,10 @@ class ErrorInbox {
   final BuildInfo buildInfo;
   Future<void> _tail = Future<void>.value();
 
+  /// Stores one error. [timestamp] is when the error happened; it defaults to
+  /// now (a buffered early error passes its original time).
   Future<void> record(Object error, StackTrace stack,
-      {required String source}) {
+      {required String source, DateTime? timestamp}) {
     final job = _tail.then((_) async {
       try {
         final failure = classify(error);
@@ -23,7 +25,7 @@ class ErrorInbox {
             errorType: error.runtimeType.toString(),
             source: source,
             stackTrace: stack.toString(),
-            timestamp: DateTime.now(),
+            timestamp: timestamp ?? DateTime.now(),
             buildInfo: buildInfo);
         await storage.saveError(entry);
         final all = await storage.getAll();
