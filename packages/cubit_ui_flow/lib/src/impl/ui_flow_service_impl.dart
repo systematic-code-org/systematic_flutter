@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:l10n_key_resolver/runtime.dart';
 
 import '../contracts/all_contracts.dart';
@@ -34,24 +36,35 @@ class UiFlowService implements IUiFlowService {
   /// [hideLoading]. The overlay is shown while this is above zero.
   int _loadingCount = 0;
 
-  /// Whether the message/state path ([handleMessage], [handleState]) holds
-  /// one count. It lets those paths release only the count they took, so a
-  /// non-loading message never ends another loader's overlay.
-  bool _messageHoldsLoading = false;
+  /// The sources that hold one count through the message/state path
+  /// ([handleMessage], [handleState]), compared by identity. Each source
+  /// releases only its own count, so one finishing never ends another
+  /// source's overlay.
+  final Set<Object> _holders = HashSet<Object>.identity();
+
+  /// Source used by [handleMessage] when the caller gives none.
+  static final Object _sharedSource = Object();
 
   /// How many loaders are active right now. Never below zero.
   int get loadingCount => _loadingCount;
 
+  /// Shows or clears a message. A loading message holds one count for
+  /// [source]; any other message releases that source's count.
+  ///
+  /// [source] names who is loading (for example the cubit). Callers that pass
+  /// none share one source, so two of them loading through [handleMessage]
+  /// count once; pass a distinct [source] per loader to overlap them.
   @override
-  void handleMessage(MessageKey key) {
+  void handleMessage(MessageKey key, {Object? source}) {
+    final owner = source ?? _sharedSource;
     // Handle loading separately
     if (key.type == MessageType.loading) {
-      _showForMessage();
+      _showForMessage(owner);
       return;
     }
 
     // Release the loading this path started, if any
-    _hideForMessage();
+    _hideForMessage(owner);
 
     // Translate and show feedback
     final message = _resolver.resolve(key.label);
@@ -79,41 +92,44 @@ class UiFlowService implements IUiFlowService {
     _loading.hide();
   }
 
-  void _showForMessage() {
-    if (_messageHoldsLoading) return;
-    _messageHoldsLoading = true;
+  void _showForMessage(Object owner) {
+    if (!_holders.add(owner)) return;
     showLoading();
   }
 
-  void _hideForMessage() {
-    if (!_messageHoldsLoading) {
+  void _hideForMessage(Object owner) {
+    if (!_holders.remove(owner)) {
       // Nothing started here. With no loader active, still ask the overlay to
       // hide as before the counter; with others active, leave them alone.
       if (_loadingCount == 0) _loading.hide();
       return;
     }
-    _messageHoldsLoading = false;
     hideLoading();
   }
 
+  /// Handles one state. The loading it starts belongs to [source], which
+  /// defaults to [mapper] (one mapper per cubit keeps loaders apart; give a
+  /// distinct [source] when cubits share a mapper).
   @override
   void handleState<S extends IUiFlowState>(
     S state,
-    IStateMessageMapper<S> mapper,
-  ) {
+    IStateMessageMapper<S> mapper, {
+    Object? source,
+  }) {
+    final owner = source ?? mapper;
     // Handle loading state
     if (state.isLoading) {
-      _showForMessage();
+      _showForMessage(owner);
       return;
     }
 
     // Release the loading this path started, if any
-    _hideForMessage();
+    _hideForMessage(owner);
 
     // Map state to message key
     final key = mapper.map(state);
     if (key != null) {
-      handleMessage(key);
+      handleMessage(key, source: owner);
     }
   }
 }

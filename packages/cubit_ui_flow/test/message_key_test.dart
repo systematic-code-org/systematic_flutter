@@ -25,6 +25,19 @@ class _Resolver implements LabelResolver {
       };
 }
 
+class _State with UiFlowStateMixin {
+  const _State(this.status);
+  @override
+  final UiFlowStatus status;
+  @override
+  Object? get error => null;
+}
+
+class _Mapper implements IStateMessageMapper<_State> {
+  @override
+  MessageKey? map(_State state) => null;
+}
+
 void main() {
   const saved = L10nKey.generated('settings.saved');
 
@@ -95,6 +108,25 @@ void main() {
       service.hideLoading();
       expect(loading.hides, 1);
       expect(service.loadingCount, 0);
+    });
+
+    test('two overlapping handleState loaders keep the overlay up', () {
+      final a = _Mapper(), b = _Mapper();
+      const loadingState = _State(UiFlowStatus.loading);
+      const doneState = _State(UiFlowStatus.success);
+
+      service.handleState(loadingState, a);
+      service.handleState(loadingState, b);
+      expect(service.loadingCount, 2);
+      expect(loading.shows, 1);
+
+      service.handleState(doneState, a);
+      expect(service.loadingCount, 1);
+      expect(loading.hides, 0);
+
+      service.handleState(doneState, b);
+      expect(service.loadingCount, 0);
+      expect(loading.hides, 1);
     });
 
     test('hide without show stays at zero', () {
