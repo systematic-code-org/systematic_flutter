@@ -4,6 +4,7 @@ import "package:flutter_test/flutter_test.dart";
 import "package:cubit_ui_flow/cubit_ui_flow.dart";
 
 void main() {
+  overlappingListenerTests();
   group("UiFlowProgress", () {
     test("total 0 is indeterminate with null fraction", () {
       const p = UiFlowProgress(total: 0, current: 0);
@@ -141,4 +142,78 @@ class _FakeUiFlowService implements IUiFlowService {
   void handleMessage(MessageKey key) {}
   @override
   void handleState<S extends IUiFlowState>(S state, IStateMessageMapper<S> mapper) {}
+}
+
+/// Two listeners on two cubits share one service: the first to finish must
+/// not hide the overlay while the second still runs.
+class _CountingLoading implements ILoadingService {
+  bool visible = false;
+  @override
+  void show() => visible = true;
+  @override
+  void hide() => visible = false;
+}
+
+class _NoFeedback implements IFeedbackService {
+  @override
+  void show(FeedbackMessage message) {}
+}
+
+class _KeyResolver implements LabelResolver {
+  @override
+  String resolve(Label label) => '';
+}
+
+void overlappingListenerTests() {
+  group("overlapping loaders through listeners", () {
+    testWidgets("overlay stays until both finish; error path decrements",
+        (tester) async {
+      final overlay = _CountingLoading();
+      final service = UiFlowService(
+        resolver: _KeyResolver(),
+        feedback: _NoFeedback(),
+        loading: overlay,
+      );
+      final a = _ProgCubit();
+      final b = _ProgCubit();
+      await tester.pumpWidget(Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(children: [
+          UiFlowStateListener<_ProgCubit, _ProgState>(
+            bloc: a,
+            mapper: _NoopMapper(),
+            uiService: service,
+            child: const SizedBox(),
+          ),
+          UiFlowStateListener<_ProgCubit, _ProgState>(
+            bloc: b,
+            mapper: _NoopMapper(),
+            uiService: service,
+            child: const SizedBox(),
+          ),
+        ]),
+      ));
+
+      a.push(const _ProgState(UiFlowStatus.loading, null));
+      b.push(const _ProgState(UiFlowStatus.loading, null));
+      await tester.pump();
+      expect(service.loadingCount, 2);
+      expect(overlay.visible, isTrue);
+
+      a.push(const _ProgState(UiFlowStatus.success, null));
+      await tester.pump();
+      expect(overlay.visible, isTrue);
+      expect(service.loadingCount, 1);
+
+      // a second non-loading state for a does not take b's count
+      a.push(const _ProgState(UiFlowStatus.failure, null));
+      await tester.pump();
+      expect(service.loadingCount, 1);
+
+      b.push(const _ProgState(UiFlowStatus.failure, null));
+      await tester.pump();
+      expect(overlay.visible, isFalse);
+      expect(service.loadingCount, 0);
+    });
+  });
 }

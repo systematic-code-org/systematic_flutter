@@ -76,11 +76,20 @@ class UiFlowStateListener<B extends StateStreamable<S>, S extends IUiFlowState>
 
   @override
   Widget build(BuildContext context) {
+    return _LoadingHoldScope(
+      uiService: uiService,
+      builder: (context, hold) => _buildListener(hold),
+    );
+  }
+
+  Widget _buildListener(_LoadingHold hold) {
     return BlocListener<B, S>(
       bloc: bloc,
       listenWhen: listenWhen ?? _defaultListenWhen,
       listener: (context, state) {
-        // Handle loading
+        // Handle loading. This listener holds at most one loader count on the
+        // service, so overlapping loaders (another listener, another cubit)
+        // keep the overlay up until each of them has finished.
         if (showLoadingOverlay) {
           final p = state is IUiFlowProgressState
               ? (state as IUiFlowProgressState).progress
@@ -91,12 +100,12 @@ class UiFlowStateListener<B extends StateStreamable<S>, S extends IUiFlowState>
               current: p.current,
               total: p.total,
             ));
-            uiService.hideLoading();
+            hold.release();
           } else if (state.isLoading) {
-            uiService.showLoading();
+            hold.acquire();
             progressService?.hide();
           } else {
-            uiService.hideLoading();
+            hold.release();
             progressService?.hide();
           }
         }
@@ -132,6 +141,60 @@ class UiFlowStateListener<B extends StateStreamable<S>, S extends IUiFlowState>
         previous.error != current.error ||
         pp != cp;
   }
+}
+
+/// Tracks whether one listener has an unfinished loader on the service.
+class _LoadingHold {
+  _LoadingHold(this._uiService);
+
+  final IUiFlowService _uiService;
+  bool _held = false;
+
+  void acquire() {
+    if (_held) return;
+    _held = true;
+    _uiService.showLoading();
+  }
+
+  void release() {
+    if (!_held) return;
+    _held = false;
+    _uiService.hideLoading();
+  }
+}
+
+/// Owns a [_LoadingHold] for the life of a listener and releases it when the
+/// listener leaves the tree, so a closed page cannot leave the overlay up.
+class _LoadingHoldScope extends StatefulWidget {
+  const _LoadingHoldScope({required this.uiService, required this.builder});
+
+  final IUiFlowService uiService;
+  final Widget Function(BuildContext context, _LoadingHold hold) builder;
+
+  @override
+  State<_LoadingHoldScope> createState() => _LoadingHoldScopeState();
+}
+
+class _LoadingHoldScopeState extends State<_LoadingHoldScope> {
+  late _LoadingHold _hold = _LoadingHold(widget.uiService);
+
+  @override
+  void didUpdateWidget(_LoadingHoldScope oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.uiService, widget.uiService)) {
+      _hold.release();
+      _hold = _LoadingHold(widget.uiService);
+    }
+  }
+
+  @override
+  void dispose() {
+    _hold.release();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _hold);
 }
 
 /// Convenience widget for screens that only need basic state listening.

@@ -81,5 +81,49 @@ void main() {
       expect(loading.shows, 1);
       expect(feedback.shown, isEmpty);
     });
+
+    test('overlay stays until every started loader has finished', () {
+      service.showLoading();
+      service.showLoading();
+      expect(loading.shows, 1);
+      expect(service.loadingCount, 2);
+
+      service.hideLoading();
+      expect(loading.hides, 0);
+      expect(service.loadingCount, 1);
+
+      service.hideLoading();
+      expect(loading.hides, 1);
+      expect(service.loadingCount, 0);
+    });
+
+    test('hide without show stays at zero', () {
+      service.hideLoading();
+      service.hideLoading();
+      expect(service.loadingCount, 0);
+
+      service.showLoading();
+      expect(service.loadingCount, 1);
+      expect(loading.shows, 1);
+    });
+
+    test('an error message ends only the loading its path started', () {
+      service.showLoading(); // another loader, still running
+      service.handleMessage(const MessageKey.loading(saved));
+      expect(service.loadingCount, 2);
+
+      service.handleMessage(const MessageKey.error(saved));
+      expect(service.loadingCount, 1);
+      expect(loading.hides, 0);
+      expect(feedback.shown.single.type, MessageType.error);
+
+      // An error with no loading of its own does not end the other loader.
+      service.handleMessage(const MessageKey.error(saved));
+      expect(service.loadingCount, 1);
+      expect(loading.hides, 0);
+
+      service.hideLoading();
+      expect(loading.hides, 1);
+    });
   });
 }
