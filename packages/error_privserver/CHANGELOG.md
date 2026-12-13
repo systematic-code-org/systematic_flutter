@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Early-error buffer: errors reported before `ErrorPrivserver.configure` (through `captureError` or a cubit using `ErrorPrivserverMixin`) are held in memory, at most `ErrorPrivserverMixin.earlyBufferCap` (50, the oldest are dropped), and stored in order, with their original time, when `configure` runs. `reset` clears the buffer.
 
+### Changed
+- The reporter never reports its own failure. A report made while the inbox is already storing one (for example storage built on a cubit) is dropped, so a failing storage cannot loop. A storage or reporter that throws is swallowed and logged once (type name only) with `dart:developer`. `ErrorPrivserver.getUnsentCount`, `getUnsentErrors`, `sendError` and `sendAllErrors` no longer throw: they return 0, an empty list or false.
+
 ## [0.1.0] - 2025-01-13
 
 ### Added
